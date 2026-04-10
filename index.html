@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Temp Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide-react/0.263.1/lucide-react.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .ocean-blue { background-color: #0077b6; }
+        .ocean-blue-dark { background-color: #023e8a; }
+        .ocean-blue-light { background-color: #caf0f8; }
+        .text-ocean { color: #0077b6; }
+        
+        .dark .bg-custom-dark { background-color: #0b1120; }
+        .dark .bg-custom-card { background-color: #1e293b; }
+        .dark .text-custom-white { color: #f8fafc; }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .warehouse-bg {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            opacity: 0.1;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #0077b6; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-custom-dark dark:text-custom-white min-h-screen">
+
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-custom-card p-8 rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-blue-500">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-3 bg-blue-100 dark:bg-blue-900 rounded-full mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0077b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 15h.01"/><path d="M16 15h.01"/><path d="M8 15h.01"/><path d="M12 11h.01"/><path d="M16 11h.01"/><path d="M8 11h.01"/><path d="M10 3h4"/></svg>
+                    </div>
+                    <h1 class="text-2xl font-bold text-ocean" data-lang="id">Login Monitoring Gudang</h1>
+                    <h1 class="text-2xl font-bold text-ocean hidden" data-lang="en">Warehouse Monitoring Login</h1>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1" data-lang="id">Nama Karyawan</label>
+                        <label class="block text-sm font-medium mb-1 hidden" data-lang="en">Employee Name</label>
+                        <input type="text" id="employeeName" class="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Budi Santoso">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" data-lang="id">Nama Perusahaan</label>
+                        <label class="block text-sm font-medium mb-1 hidden" data-lang="en">Company Name</label>
+                        <input type="text" id="companyName" class="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="PT. Logistik Maju">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full ocean-blue hover:ocean-blue-dark text-white font-bold py-3 rounded-lg transition-colors shadow-lg">
+                        <span data-lang="id">Masuk</span>
+                        <span data-lang="en" class="hidden">Login</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard" class="hidden">
+            <!-- Sidebar -->
+            <nav class="fixed left-0 top-0 h-full w-20 md:w-64 ocean-blue text-white flex flex-col shadow-xl z-50">
+                <div class="p-6 text-center hidden md:block">
+                    <h2 class="text-xl font-bold" id="display-company">PT. Logistik</h2>
+                </div>
+                
+                <div class="flex-1 flex flex-col gap-2 p-2 md:p-4 mt-4">
+                    <button onclick="switchTab('recent')" class="tab-btn flex items-center gap-3 p-3 rounded-xl hover:bg-white/20 transition-all active-tab bg-white/30">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/><path d="M12 6v6l4 2"/></svg>
+                        <span class="hidden md:inline" data-lang="id">Riwayat Terakhir</span>
+                        <span class="hidden md:inline hidden" data-lang="en">Recent History</span>
+                    </button>
+                    <button onclick="switchTab('inventory')" class="tab-btn flex items-center gap-3 p-3 rounded-xl hover:bg-white/20 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                        <span class="hidden md:inline" data-lang="id">Daftar Suhu</span>
+                        <span class="hidden md:inline hidden" data-lang="en">Temperature List</span>
+                    </button>
+                    <button onclick="switchTab('settings')" class="tab-btn flex items-center gap-3 p-3 rounded-xl hover:bg-white/20 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span class="hidden md:inline" data-lang="id">Pengaturan</span>
+                        <span class="hidden md:inline hidden" data-lang="en">Settings</span>
+                    </button>
+                </div>
+
+                <div class="p-4 border-t border-white/20">
+                    <button onclick="toggleDarkMode()" class="w-full flex items-center justify-center p-3 rounded-lg hover:bg-white/20 transition-all">
+                        <span id="dark-mode-icon">🌙</span>
+                    </button>
+                    <button onclick="toggleLanguage()" class="mt-2 w-full text-xs font-bold border border-white/40 p-1 rounded hover:bg-white/20">
+                        <span id="lang-indicator">ID / EN</span>
+                    </button>
+                    <button onclick="handleLogout()" class="mt-4 w-full flex items-center justify-center p-3 rounded-lg hover:bg-red-500 transition-all">
+                        🚪
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="ml-20 md:ml-64 p-6 md:p-10 transition-all">
+                <header class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-ocean" id="tab-title">Riwayat Terakhir</h1>
+                        <p class="text-slate-500" id="tab-subtitle">Selamat datang kembali, <span id="display-employee" class="font-semibold">Budi</span></p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white dark:bg-custom-card p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400" id="current-time">12:00:00</p>
+                            <p class="text-sm font-bold" id="current-date">Senin, 01 Jan 2024</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full ocean-blue flex items-center justify-center text-white font-bold">
+                            U
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Tab Content: Recent History -->
+                <section id="content-recent" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-custom-card p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+                            <h3 class="text-slate-500 text-sm font-medium" data-lang="id">Suhu Rata-rata</h3>
+                            <h3 class="text-slate-500 text-sm font-medium hidden" data-lang="en">Average Temp</h3>
+                            <p class="text-3xl font-bold mt-2">18.4°C</p>
+                        </div>
+                        <div class="bg-white dark:bg-custom-card p-6 rounded-2xl shadow-sm border-l-4 border-green-500">
+                            <h3 class="text-slate-500 text-sm font-medium" data-lang="id">Status Sistem</h3>
+                            <h3 class="text-slate-500 text-sm font-medium hidden" data-lang="en">System Status</h3>
+                            <p class="text-3xl font-bold mt-2 text-green-500">Optimal</p>
+                        </div>
+                        <div class="bg-white dark:bg-custom-card p-6 rounded-2xl shadow-sm border-l-4 border-orange-500">
+                            <h3 class="text-slate-500 text-sm font-medium" data-lang="id">Gudang Aktif</h3>
+                            <h3 class="text-slate-500 text-sm font-medium hidden" data-lang="en">Active Warehouse</h3>
+                            <p class="text-3xl font-bold mt-2" id="active-count">0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-custom-card rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800">
+                                <tr>
+                                    <th class="p-4 font-semibold" data-lang="id">Gudang</th>
+                                    <th class="p-4 font-semibold hidden" data-lang="en">Warehouse</th>
+                                    <th class="p-4 font-semibold" data-lang="id">Waktu</th>
+                                    <th class="p-4 font-semibold hidden" data-lang="en">Time</th>
+                                    <th class="p-4 font-semibold" data-lang="id">Suhu</th>
+                                    <th class="p-4 font-semibold hidden" data-lang="en">Temp</th>
+                                    <th class="p-4 font-semibold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Rows dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Tab Content: Inventory Grouped -->
+                <section id="content-inventory" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards grouped by weakness -->
+                </section>
+
+                <!-- Tab Content: Settings -->
+                <section id="content-settings" class="hidden">
+                    <div class="max-w-4xl mx-auto space-y-8">
+                        <div class="bg-white dark:bg-custom-card p-8 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700">
+                            <h3 class="text-xl font-bold mb-6 text-ocean" data-lang="id">Tambah Gudang Baru</h3>
+                            <h3 class="text-xl font-bold mb-6 text-ocean hidden" data-lang="en">Add New Warehouse</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input type="text" id="new-wh-name" class="p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700" placeholder="Nama Gudang (e.g. Cold Storage A)">
+                                <select id="new-wh-type" class="p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700">
+                                    <option value="frozen" data-lang="id">Barang Beku (Sangat Sensitif)</option>
+                                    <option value="frozen" data-lang="en" class="hidden">Frozen Goods (Highly Sensitive)</option>
+                                    <option value="chilled" data-lang="id">Barang Dingin (Sensitif)</option>
+                                    <option value="chilled" data-lang="en" class="hidden">Chilled Goods (Sensitive)</option>
+                                    <option value="ambient" data-lang="id">Suhu Ruangan (Normal)</option>
+                                    <option value="ambient" data-lang="en" class="hidden">Ambient (Normal)</option>
+                                </select>
+                                <input type="number" id="new-wh-temp" class="p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700" placeholder="Suhu Saat Ini (°C)">
+                                <button onclick="addWarehouse()" class="ocean-blue text-white p-3 rounded-lg hover:ocean-blue-dark transition-colors font-bold">
+                                    <span data-lang="id">Simpan Gudang</span>
+                                    <span data-lang="en" class="hidden">Save Warehouse</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4" id="warehouse-list-settings">
+                            <!-- List of warehouses for deletion -->
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="warehouse-bg">
+        <svg width="400" height="400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500">
+            <path d="M20 10V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 15h.01"/><path d="M16 15h.01"/><path d="M8 15h.01"/><path d="M12 11h.01"/><path d="M16 11h.01"/><path d="M8 11h.01"/><path d="M10 3h4"/>
+        </svg>
+    </div>
+
+    <script>
+        // State Management
+        let state = {
+            isLoggedIn: false,
+            employeeName: '',
+            companyName: '',
+            language: 'id',
+            isDark: false,
+            activeTab: 'recent',
+            warehouses: [
+                { id: 1, name: 'Cold Storage Alpha', type: 'frozen', temp: -18, status: 'Stable' },
+                { id: 2, name: 'Pharma Wing', type: 'chilled', temp: 4, status: 'Stable' },
+                { id: 3, name: 'Dry Cargo B', type: 'ambient', temp: 24, status: 'Stable' }
+            ],
+            history: []
+        };
+
+        // Initialize History Data
+        const generateHistory = () => {
+            const types = ['frozen', 'chilled', 'ambient'];
+            state.history = state.warehouses.map(w => ({
+                id: Math.random(),
+                whName: w.name,
+                time: new Date().toLocaleTimeString(),
+                temp: w.temp + (Math.random() * 2 - 1),
+                status: 'OK'
+            }));
+        };
+
+        // UI Handlers
+        function handleLogin() {
+            const emp = document.getElementById('employeeName').value;
+            const com = document.getElementById('companyName').value;
+            if(!emp || !com) return alert('Lengkapi data!');
+
+            state.employeeName = emp;
+            state.companyName = com;
+            state.isLoggedIn = true;
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('display-employee').innerText = emp;
+            document.getElementById('display-company').innerText = com;
+            
+            generateHistory();
+            renderAll();
+        }
+
+        function handleLogout() {
+            state.isLoggedIn = false;
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            const tabs = ['recent', 'inventory', 'settings'];
+            tabs.forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+            });
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            
+            // Update UI Active Tab style
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('bg-white/30'));
+            const index = tabs.indexOf(tab);
+            document.querySelectorAll('.tab-btn')[index].classList.add('bg-white/30');
+
+            // Update Title
+            const titles = {
+                recent: { id: 'Riwayat Terakhir', en: 'Recent History' },
+                inventory: { id: 'Daftar Suhu Gudang', en: 'Warehouse Temp List' },
+                settings: { id: 'Pengaturan Gudang', en: 'Warehouse Settings' }
+            };
+            document.getElementById('tab-title').innerText = titles[tab][state.language];
+            
+            renderAll();
+        }
+
+        function toggleDarkMode() {
+            state.isDark = !state.isDark;
+            document.documentElement.classList.toggle('dark');
+            document.getElementById('dark-mode-icon').innerText = state.isDark ? '☀️' : '🌙';
+        }
+
+        function toggleLanguage() {
+            state.language = state.language === 'id' ? 'en' : 'id';
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                if(el.getAttribute('data-lang') === state.language) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            switchTab(state.activeTab); // Refresh titles
+        }
+
+        function addWarehouse() {
+            const name = document.getElementById('new-wh-name').value;
+            const type = document.getElementById('new-wh-type').value;
+            const temp = document.getElementById('new-wh-temp').value;
+
+            if(!name || !temp) return;
+
+            state.warehouses.push({
+                id: Date.now(),
+                name,
+                type,
+                temp: parseFloat(temp),
+                status: 'Stable'
+            });
+
+            document.getElementById('new-wh-name').value = '';
+            document.getElementById('new-wh-temp').value = '';
+            
+            renderAll();
+        }
+
+        function deleteWarehouse(id) {
+            state.warehouses = state.warehouses.filter(w => w.id !== id);
+            renderAll();
+        }
+
+        // Render Functions
+        function renderHistory() {
+            const container = document.getElementById('history-table-body');
+            container.innerHTML = state.history.map(h => `
+                <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td class="p-4 font-medium">${h.whName}</td>
+                    <td class="p-4 text-slate-500">${h.time}</td>
+                    <td class="p-4 font-bold text-ocean">${h.temp.toFixed(1)}°C</td>
+                    <td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">NORMAL</span></td>
+                </tr>
+            `).join('');
+            document.getElementById('active-count').innerText = state.warehouses.length;
+        }
+
+        function renderInventory() {
+            const container = document.getElementById('content-inventory');
+            const groups = {
+                frozen: { name: { id: 'Barang Beku', en: 'Frozen Goods' }, color: 'bg-blue-600' },
+                chilled: { name: { id: 'Barang Dingin', en: 'Chilled Goods' }, color: 'bg-cyan-500' },
+                ambient: { name: { id: 'Barang Kering', en: 'Dry Goods' }, color: 'bg-amber-500' }
+            };
+
+            container.innerHTML = state.warehouses.map(w => `
+                <div class="bg-white dark:bg-custom-card p-6 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 hover:scale-[1.02] transition-transform">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 ${groups[w.type].color} text-white rounded-lg">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-slate-400">${groups[w.type].name[state.language]}</span>
+                    </div>
+                    <h4 class="text-lg font-bold mb-1">${w.name}</h4>
+                    <div class="flex items-end gap-2">
+                        <span class="text-3xl font-black text-ocean">${w.temp}°C</span>
+                        <span class="text-sm text-slate-400 mb-1">Last Update: 2m ago</span>
+                    </div>
+                    <div class="mt-4 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" style="width: 70%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSettings() {
+            const container = document.getElementById('warehouse-list-settings');
+            container.innerHTML = state.warehouses.map(w => `
+                <div class="flex items-center justify-between bg-white dark:bg-custom-card p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full ocean-blue-light flex items-center justify-center text-ocean">
+                            📦
+                        </div>
+                        <div>
+                            <p class="font-bold">${w.name}</p>
+                            <p class="text-xs text-slate-400 uppercase">${w.type}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteWarehouse(${w.id})" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                        Hapus
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderHistory();
+            renderInventory();
+            renderSettings();
+        }
+
+        // Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleTimeString();
+            document.getElementById('current-date').innerText = now.toLocaleDateString(state.language === 'id' ? 'id-ID' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }, 1000);
+
+        // Initial language state
+        toggleLanguage();
+    </script>
+</body>
+</html>
